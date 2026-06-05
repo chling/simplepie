@@ -128,7 +128,7 @@ class SimplePie_Cache_Memcache implements SimplePie_Cache_Base
 
 		if ($data !== false)
 		{
-			return unserialize($data);
+			return unserialize($data, array('allowed_classes' => false));
 		}
 		return false;
 	}

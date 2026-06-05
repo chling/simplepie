@@ -109,6 +109,8 @@ class SimplePie_File
 				curl_setopt($fp, CURLOPT_REFERER, $url);
 				curl_setopt($fp, CURLOPT_USERAGENT, $useragent);
 				curl_setopt($fp, CURLOPT_HTTPHEADER, $headers2);
+				curl_setopt($fp, CURLOPT_SSL_VERIFYPEER, true);
+				curl_setopt($fp, CURLOPT_SSL_VERIFYHOST, 2);
 				if (!ini_get('open_basedir') && !ini_get('safe_mode') && version_compare(SimplePie_Misc::get_curl_version(), '7.15.2', '>='))
 				{
 					curl_setopt($fp, CURLOPT_FOLLOWLOCATION, 1);
@@ -294,6 +296,15 @@ class SimplePie_File
 		}
 		else
 		{
+			// Reject URLs with dangerous schemes to prevent SSRF
+			$parsed_scheme = parse_url($url, PHP_URL_SCHEME);
+			if ($parsed_scheme !== null && $parsed_scheme !== false && !in_array(strtolower($parsed_scheme), array('http', 'https', 'feed'), true))
+			{
+				$this->error = 'URL scheme "' . $parsed_scheme . '" is not allowed';
+				$this->success = false;
+				return;
+			}
+
 			$this->method = SIMPLEPIE_FILE_SOURCE_LOCAL | SIMPLEPIE_FILE_SOURCE_FILE_GET_CONTENTS;
 			if (empty($url) || !($this->body = trim(file_get_contents($url))))
 			{

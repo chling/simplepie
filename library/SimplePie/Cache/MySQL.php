@@ -102,6 +102,13 @@ class SimplePie_Cache_MySQL extends SimplePie_Cache_DB
 		// Path is prefixed with a "/"
 		$this->options['dbname'] = substr($this->options['path'], 1);
 
+		// Validate the table prefix to prevent SQL injection
+		if (!preg_match('/^[a-zA-Z0-9_]*$/', $this->options['extras']['prefix']))
+		{
+			trigger_error('Invalid table prefix: only alphanumeric characters and underscores are allowed', E_USER_WARNING);
+			return;
+		}
+
 		try
 		{
 			$this->mysql = new PDO("mysql:dbname={$this->options['dbname']};host={$this->options['host']};port={$this->options['port']}", $this->options['user'], $this->options['pass'], array(PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8'));
@@ -315,7 +322,7 @@ class SimplePie_Cache_MySQL extends SimplePie_Cache_DB
 		$query->bindValue(':id', $this->id);
 		if ($query->execute() && ($row = $query->fetch()))
 		{
-			$data = unserialize($row[1]);
+			$data = unserialize($row[1], array('allowed_classes' => false));
 
 			if (isset($this->options['items'][0]))
 			{
@@ -363,7 +370,7 @@ class SimplePie_Cache_MySQL extends SimplePie_Cache_DB
 					{
 						while ($row = $query->fetchColumn())
 						{
-							$feed['child'][SIMPLEPIE_NAMESPACE_ATOM_10]['entry'][] = unserialize($row);
+							$feed['child'][SIMPLEPIE_NAMESPACE_ATOM_10]['entry'][] = unserialize($row, array('allowed_classes' => false));
 						}
 					}
 					else
