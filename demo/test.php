@@ -1,4 +1,12 @@
 <?php
+// Block access in non-CLI environments unless SIMPLEPIE_DEBUG is explicitly enabled
+if (php_sapi_name() !== 'cli' && !getenv('SIMPLEPIE_DEBUG'))
+{
+	header('HTTP/1.1 403 Forbidden');
+	echo 'Access denied. Set the SIMPLEPIE_DEBUG environment variable to enable this endpoint.';
+	exit;
+}
+
 include_once('../autoloader.php');
 include_once('../idn/idna_convert.class.php');
 

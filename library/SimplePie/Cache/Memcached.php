@@ -119,7 +119,7 @@ class SimplePie_Cache_Memcached implements SimplePie_Cache_Base
         $data = $this->cache->get($this->name);
 
         if ($data !== false) {
-            return unserialize($data);
+            return unserialize($data, array('allowed_classes' => false));
         }
         return false;
     }
