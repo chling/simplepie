@@ -295,10 +295,23 @@ class SimplePie_File
 		else
 		{
 			$this->method = SIMPLEPIE_FILE_SOURCE_LOCAL | SIMPLEPIE_FILE_SOURCE_FILE_GET_CONTENTS;
-			if (empty($url) || !($this->body = trim(file_get_contents($url))))
+			if (empty($url))
 			{
-				$this->error = 'file_get_contents could not read the file';
+				$this->error = 'Empty URL provided';
 				$this->success = false;
+			}
+			else
+			{
+				$contents = file_get_contents($url);
+				if ($contents === false)
+				{
+					$this->error = 'file_get_contents could not read the file';
+					$this->success = false;
+				}
+				else
+				{
+					$this->body = trim($contents);
+				}
 			}
 		}
 	}

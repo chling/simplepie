@@ -123,7 +123,19 @@ class SimplePie_Cache_File implements SimplePie_Cache_Base
 	{
 		if (file_exists($this->name) && is_readable($this->name))
 		{
-			return unserialize(file_get_contents($this->name));
+			$contents = file_get_contents($this->name);
+			if ($contents === false)
+			{
+				trigger_error('SimplePie failed to read cache file: ' . $this->name, E_USER_WARNING);
+				return false;
+			}
+			$data = unserialize($contents);
+			if ($data === false)
+			{
+				trigger_error('SimplePie failed to unserialize cache file: ' . $this->name . ', cache may be corrupt', E_USER_WARNING);
+				return false;
+			}
+			return $data;
 		}
 		return false;
 	}
@@ -135,7 +147,11 @@ class SimplePie_Cache_File implements SimplePie_Cache_Base
 	 */
 	public function mtime()
 	{
-		return @filemtime($this->name);
+		if (file_exists($this->name))
+		{
+			return filemtime($this->name);
+		}
+		return false;
 	}
 
 	/**
@@ -145,7 +161,11 @@ class SimplePie_Cache_File implements SimplePie_Cache_Base
 	 */
 	public function touch()
 	{
-		return @touch($this->name);
+		if (file_exists($this->name))
+		{
+			return touch($this->name);
+		}
+		return false;
 	}
 
 	/**

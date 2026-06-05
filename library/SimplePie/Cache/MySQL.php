@@ -109,6 +109,7 @@ class SimplePie_Cache_MySQL extends SimplePie_Cache_DB
 		catch (PDOException $e)
 		{
 			$this->mysql = null;
+			trigger_error('SimplePie failed to connect to MySQL: ' . $e->getMessage(), E_USER_WARNING);
 			return;
 		}
 
@@ -278,7 +279,7 @@ class SimplePie_Cache_MySQL extends SimplePie_Cache_DB
 					$query->bindValue(':data', serialize($data));
 					$query->bindValue(':time', time());
 					$query->bindValue(':feed', $this->id);
-					if ($this->execute())
+					if ($query->execute())
 					{
 						return true;
 					}
@@ -316,6 +317,11 @@ class SimplePie_Cache_MySQL extends SimplePie_Cache_DB
 		if ($query->execute() && ($row = $query->fetch()))
 		{
 			$data = unserialize($row[1]);
+			if ($data === false)
+			{
+				trigger_error('SimplePie failed to unserialize cached data, cache may be corrupt', E_USER_WARNING);
+				return false;
+			}
 
 			if (isset($this->options['items'][0]))
 			{
