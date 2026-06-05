@@ -95,7 +95,10 @@ class SimplePie_Cache_Memcached implements SimplePie_Cache_Base
         $this->name = $this->options['extras']['prefix'] . md5("$name:$type");
 
         $this->cache = new Memcached();
-        $this->cache->addServer($this->options['host'], (int)$this->options['port']);
+        if (!$this->cache->addServer($this->options['host'], (int)$this->options['port']))
+        {
+            trigger_error('SimplePie failed to add Memcached server: ' . $this->options['host'] . ':' . $this->options['port'], E_USER_WARNING);
+        }
     }
 
     /**
@@ -119,7 +122,12 @@ class SimplePie_Cache_Memcached implements SimplePie_Cache_Base
         $data = $this->cache->get($this->name);
 
         if ($data !== false) {
-            return unserialize($data);
+            $unserialized = unserialize($data);
+            if ($unserialized === false) {
+                trigger_error('SimplePie failed to unserialize cached data from Memcached', E_USER_WARNING);
+                return false;
+            }
+            return $unserialized;
         }
         return false;
     }

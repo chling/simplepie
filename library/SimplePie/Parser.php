@@ -178,9 +178,10 @@ class SimplePie_Parser
 		}
 
 		libxml_clear_errors();
+		set_error_handler(array('SimplePie_Misc', 'silence_errors'));
 		$xml = new XMLReader();
 		$xml->xml($data);
-		while (@$xml->read())
+		while ($xml->read())
 		{
 			switch ($xml->nodeType)
 			{
@@ -232,6 +233,7 @@ class SimplePie_Parser
 					break;
 			}
 		}
+		restore_error_handler();
 		if ($error = libxml_get_last_error())
 		{
 			$this->error_code = $error->code;
